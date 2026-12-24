@@ -101,7 +101,7 @@ class Follow(models.Model):
     class Meta:
         constraints = [
             models.UniqueConstraint(fields=["follower", "followed"], name="unique_follow"),
-            models.CheckConstraint(check=~models.Q(follower=models.F("followed")), name="pas_autoabonnement"),
+            models.CheckConstraint(condition=~models.Q(follower=models.F("followed")), name="pas_autoabonnement"),
         ]
 
     def __str__(self):
