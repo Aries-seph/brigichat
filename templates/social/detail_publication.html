@@ -15,7 +15,7 @@
         <button class="btn btn--primaire btn--petit" type="submit" style="margin-top:6px;">Commenter</button>
       </form>
 
-      <ul data-liste="commentaires">
+      <ul data-liste="commentaires" data-url-commentaire="{% url 'social:ajouter_commentaire' post.pk %}">
         {% for c in commentaires %}
           {% include "social/_commentaire.html" with commentaire=c %}
         {% empty %}
@@ -25,5 +25,4 @@
     </div>
   </div>
 </div>
-<script>window.URL_AJOUTER_COMMENTAIRE = "{% url 'social:ajouter_commentaire' post.pk %}";</script>
 {% endblock %}

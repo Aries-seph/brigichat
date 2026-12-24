@@ -17,7 +17,7 @@
     <div class="carte">
       {% for n in notifications %}
         <a href="#" class="notif-item {% if not n.is_read %}non-lue{% endif %}"
-           {% if not n.is_read %}onclick="document.getElementById('lu-{{ n.pk }}').submit(); return false;"{% endif %}>
+           {% if not n.is_read %}data-action="marquer-lu" data-form-id="lu-{{ n.pk }}"{% endif %}>
           <img class="avatar avatar--s" src="{% if n.actor.profil.avatar_path %}{{ n.actor.profil.avatar_path.url }}{% else %}{% static 'img/avatar-defaut.svg' %}{% endif %}" alt="">
           <div class="notif-item__texte">
             <strong>{{ n.actor.username }}</strong>

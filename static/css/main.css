@@ -76,15 +76,46 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
   color: var(--accent);
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   flex-shrink: 0;
+}
+.barre-nav__logo-symbole {
+  width: 34px; height: 34px;
+  border-radius: var(--rayon-pilule);
+  background: var(--accent);
+  color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
 }
 .barre-nav__recherche {
   flex: 1;
   max-width: 360px;
+  position: relative;
 }
 .barre-nav__recherche input {
   width: 100%;
+}
+.recherche-previsualisation {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0; right: 0;
+  background: var(--fond-eleve);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon-m);
+  box-shadow: var(--ombre-m);
+  overflow: hidden;
+  z-index: 110;
+  max-height: 320px;
+  overflow-y: auto;
+}
+.recherche-previsualisation__ligne {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 14px;
+  color: var(--texte);
+}
+.recherche-previsualisation__ligne:hover { background: var(--fond-survol); }
+.recherche-previsualisation__vide {
+  padding: 14px; font-size: 13px; color: var(--texte-faible); text-align: center;
 }
 .barre-nav__actions {
   display: flex;
@@ -230,7 +261,7 @@ textarea { resize: vertical; min-height: 90px; }
 .story-bulle__anneau {
   width: 60px; height: 60px; border-radius: 50%;
   padding: 2.5px;
-  background: linear-gradient(135deg, var(--accent), var(--coeur));
+  background: var(--accent);
 }
 .story-bulle__anneau--vue { background: var(--bordure-forte); }
 .story-bulle__anneau img { width: 100%; height: 100%; border-radius: 50%; border: 2px solid var(--fond); object-fit: cover; }
@@ -274,6 +305,7 @@ textarea { resize: vertical; min-height: 90px; }
 .pouce { color: var(--texte-doux); }
 .pouce.actif { color: var(--accent); }
 .pouce.actif svg { fill: var(--accent); }
+.action-bouton.actif { color: var(--accent); }
 
 .badge-coeur {
   display: inline-flex; align-items: center; gap: 4px;
@@ -304,7 +336,7 @@ textarea { resize: vertical; min-height: 90px; }
 .statut-presence.en-ligne::after { background: var(--en-ligne); }
 
 /* ===== Profil ===== */
-.couverture-profil { height: 180px; border-radius: var(--rayon-l); background: linear-gradient(135deg, var(--accent), var(--coeur)); position: relative; }
+.couverture-profil { height: 180px; border-radius: var(--rayon-l); background: var(--accent); position: relative; }
 .entete-profil { display: flex; align-items: flex-end; gap: 16px; margin-top: -44px; padding: 0 20px; }
 .entete-profil__infos { flex: 1; padding-bottom: 6px; }
 .stats-profil { display: flex; gap: 28px; margin-top: 14px; padding: 0 20px; }

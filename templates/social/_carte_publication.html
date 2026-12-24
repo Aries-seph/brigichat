@@ -37,7 +37,7 @@
   <div class="publication__actions">
     <button type="button" class="action-bouton pouce{% if post.pk in ids_aimes %} actif{% endif %}"
             data-action="like" data-url="{% url 'social:basculer_like' post.pk %}">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 9V5a3 3 0 00-6 0v4H4l-1 11h18l-2-11z"/></svg>
+      <svg viewBox="0 0 24 24" fill="{% if post.pk in ids_aimes %}currentColor{% else %}none{% endif %}" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M7 22H4a1 1 0 01-1-1v-9a1 1 0 011-1h3zm0 0V11l5-8a2 2 0 012 2.2L12.8 10H19a2 2 0 012 2.3l-1.4 8A2 2 0 0117.6 22H7z"/></svg>
       <span class="nb-likes">{{ post.nb_likes }}</span>
     </button>
     <span class="badge-coeur" style="display:{% if post.coeur_actif %}inline-flex{% else %}none{% endif %}">
@@ -48,14 +48,15 @@
       {{ post.nb_commentaires }}
     </a>
     {% if post.allow_repost %}
-    <button type="button" class="action-bouton">
+    <button type="button" class="action-bouton{% if post.pk in ids_republies %} actif{% endif %}"
+            data-action="republier" data-url="{% url 'social:basculer_republication' post.pk %}">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 014-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 01-4 4H3"/></svg>
-      {{ post.nb_republications }}
+      <span class="nb-republications">{{ post.nb_republications }}</span>
     </button>
     {% endif %}
     {% if post.author_id == request.user.pk %}
       <a href="{% url 'social:modifier_publication' post.pk %}" class="action-bouton" style="margin-left:auto;">Modifier</a>
-      <form method="post" action="{% url 'social:supprimer_publication' post.pk %}" onsubmit="return confirm('Supprimer cette publication ?');">
+      <form method="post" action="{% url 'social:supprimer_publication' post.pk %}" data-confirm="Supprimer cette publication ?">
         {% csrf_token %}
         <button type="submit" class="action-bouton" style="color:var(--erreur);">Supprimer</button>
       </form>

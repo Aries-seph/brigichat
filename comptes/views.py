@@ -122,6 +122,15 @@ def profil(request, username):
         if onglet == "photos" else None
     )
 
+    # Conserve l'état "aimé"/"republié" affiché pour l'utilisateur courant, y compris
+    # depuis l'onglet Publications d'un profil (corrige la perte de coloration du like).
+    ids_aimes, ids_republies = set(), set()
+    if publications is not None:
+        from social.models import Like, Repost
+        ids_publications = list(publications.values_list("pk", flat=True))
+        ids_aimes = set(Like.objects.filter(user=request.user, post_id__in=ids_publications).values_list("post_id", flat=True))
+        ids_republies = set(Repost.objects.filter(user=request.user, original_post_id__in=ids_publications).values_list("original_post_id", flat=True))
+
     contexte = {
         "profil_utilisateur": utilisateur,
         "onglet": onglet,
@@ -132,6 +141,8 @@ def profil(request, username):
         "publications": publications,
         "stories": stories,
         "photos": photos,
+        "ids_aimes": ids_aimes,
+        "ids_republies": ids_republies,
         "est_mon_profil": utilisateur == request.user,
     }
     return render(request, "comptes/profil.html", contexte)
@@ -173,6 +184,28 @@ def edition_profil(request):
             return redirect("comptes:profil", username=request.user.username)
 
     return render(request, "comptes/edition_profil.html", {"profil_obj": profil_obj, "erreurs": erreurs})
+
+
+@login_required
+def suggestions_recherche(request):
+    """Prévisualisation sous la barre de recherche : les comptes réellement suivis par
+    l'utilisateur quand le champ est vide, sinon une recherche par préfixe/contenu."""
+    from django.http import JsonResponse
+
+    terme = request.GET.get("q", "").strip()
+    if terme:
+        resultats = Utilisateur.objects.filter(username__icontains=terme, is_active=True).exclude(pk=request.user.pk)[:8]
+    else:
+        resultats = Utilisateur.objects.filter(abonnes__follower=request.user, is_active=True).order_by("username")[:8]
+
+    donnees = [
+        {
+            "username": u.username,
+            "avatar": u.profil.avatar_path.url if getattr(u, "profil", None) and u.profil.avatar_path else "",
+        }
+        for u in resultats
+    ]
+    return JsonResponse({"resultats": donnees})
 
 
 @login_required

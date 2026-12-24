@@ -16,11 +16,11 @@
     {% csrf_token %}
     <button type="submit" class="btn btn--contour">{% if utilisateur_cible.is_active %}Désactiver{% else %}Réactiver{% endif %}</button>
   </form>
-  <form method="post" action="{% url 'administration:promouvoir_utilisateur' utilisateur_cible.pk %}" onsubmit="return confirm('Promouvoir cet utilisateur en administrateur ?');">
+  <form method="post" action="{% url 'administration:promouvoir_utilisateur' utilisateur_cible.pk %}" data-confirm="Promouvoir cet utilisateur en administrateur ?">
     {% csrf_token %}
     <button type="submit" class="btn btn--contour">Promouvoir administrateur</button>
   </form>
-  <form method="post" action="{% url 'administration:supprimer_utilisateur' utilisateur_cible.pk %}" onsubmit="return confirm('Supprimer définitivement ce compte ?');">
+  <form method="post" action="{% url 'administration:supprimer_utilisateur' utilisateur_cible.pk %}" data-confirm="Supprimer définitivement ce compte ?">
     {% csrf_token %}
     <button type="submit" class="btn btn--danger">Supprimer le compte</button>
   </form>
@@ -37,7 +37,7 @@
           <td>{{ p.created_at|date:"d/m/Y" }}</td>
           <td>{{ p.nb_likes }}</td>
           <td>
-            <form method="post" action="{% url 'administration:moderer_suppression' 'post' p.pk %}" onsubmit="return confirm('Supprimer cette publication ?');">
+            <form method="post" action="{% url 'administration:moderer_suppression' 'post' p.pk %}" data-confirm="Supprimer cette publication ?">
               {% csrf_token %}<button type="submit" class="btn btn--petit btn--danger">Supprimer</button>
             </form>
           </td>

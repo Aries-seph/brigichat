@@ -13,7 +13,7 @@
         <button type="button" data-action="voir-plus-reponses" data-id="{{ commentaire.pk }}">Voir plus ({{ commentaire.nb_reponses_directes }} réponses)</button>
       {% endif %}
       {% if commentaire.author_id == request.user.pk or request.user.est_admin %}
-        <form method="post" action="{% url 'social:supprimer_commentaire' commentaire.pk %}" style="display:inline;" onsubmit="return confirm('Supprimer ce commentaire ?');">
+        <form method="post" action="{% url 'social:supprimer_commentaire' commentaire.pk %}" style="display:inline;" data-confirm="Supprimer ce commentaire ?">
           {% csrf_token %}<button type="submit">Supprimer</button>
         </form>
       {% elif not commentaire.is_deleted %}

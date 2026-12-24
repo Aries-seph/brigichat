@@ -30,10 +30,10 @@ def fil_actualite(request):
     paginator = Paginator(queryset, 10)  # CLI-PUB-02 : paginé par 10
     page = paginator.get_page(request.GET.get("page", 1))
 
-    ids_aimes = set(
-        Like.objects.filter(user=request.user, post_id__in=[p.pk for p in page.object_list]).values_list(
-            "post_id", flat=True
-        )
+    ids_page = [p.pk for p in page.object_list]
+    ids_aimes = set(Like.objects.filter(user=request.user, post_id__in=ids_page).values_list("post_id", flat=True))
+    ids_republies = set(
+        Repost.objects.filter(user=request.user, original_post_id__in=ids_page).values_list("original_post_id", flat=True)
     )
 
     # Barre de stories (CLI-STO-02) : celles des personnes suivies + les siennes, non expirées.
@@ -59,7 +59,7 @@ def fil_actualite(request):
         request,
         "social/fil_actualite.html",
         {
-            "page": page, "onglet": onglet, "ids_aimes": ids_aimes,
+            "page": page, "onglet": onglet, "ids_aimes": ids_aimes, "ids_republies": ids_republies,
             "bulles_stories": list(bulles_stories.values()),
         },
     )
@@ -111,10 +111,11 @@ def detail_publication(request, post_id):
     # Affichage initial : seuls les commentaires de premier niveau (CLI-COM-03).
     commentaires_racine = post.comments.filter(parent__isnull=True).select_related("author").order_by("created_at")
     ids_aimes = {post.pk} if Like.objects.filter(user=request.user, post=post).exists() else set()
+    ids_republies = {post.pk} if Repost.objects.filter(user=request.user, original_post=post).exists() else set()
     return render(
         request,
         "social/detail_publication.html",
-        {"post": post, "commentaires": commentaires_racine, "ids_aimes": ids_aimes},
+        {"post": post, "commentaires": commentaires_racine, "ids_aimes": ids_aimes, "ids_republies": ids_republies},
     )
 
 
@@ -268,6 +269,29 @@ def basculer_abonnement(request, username):
         )
     nb_abonnes = Follow.objects.filter(followed=cible).count()
     return JsonResponse({"abonne": abonne, "nb_abonnes": nb_abonnes})
+
+
+@login_required
+@require_POST
+@limiter_debit(cle="repost", max_requetes=30, fenetre_secondes=60)
+def basculer_republication(request, post_id):
+    """CLI-PUB-06 (bonus) : republier/annuler la republication d'une publication."""
+    post = get_object_or_404(Post, pk=post_id, is_deleted=False)
+    if not post.allow_repost:
+        return HttpResponseForbidden("L'auteur n'autorise pas la republication de ce contenu.")
+
+    repost = Repost.objects.filter(user=request.user, original_post=post).first()
+    if repost:
+        repost.delete()
+        republie = False
+    else:
+        Repost.objects.create(user=request.user, original_post=post)
+        republie = True
+        notifier(
+            destinataire=post.author, type_notification="repost", acteur=request.user,
+            cible_type="post", cible_id=post.pk,
+        )
+    return JsonResponse({"republie": republie, "nb_republications": post.nb_republications})
 
 
 @login_required

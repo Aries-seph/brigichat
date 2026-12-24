@@ -17,6 +17,7 @@ urlpatterns = [
     path("commentaire/<int:comment_id>/supprimer/", views.supprimer_commentaire, name="supprimer_commentaire"),
     path("abonnement/<str:username>/basculer/", views.basculer_abonnement, name="basculer_abonnement"),
     path("signaler/<str:cible_type>/<int:cible_id>/", views.signaler, name="signaler"),
+    path("publication/<int:post_id>/republier/", views.basculer_republication, name="basculer_republication"),
     path("stories/publier/", views.creer_story, name="creer_story"),
     path("stories/<int:story_id>/vue/", views.marquer_story_vue, name="marquer_story_vue"),
 ]

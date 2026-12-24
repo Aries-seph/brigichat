@@ -13,11 +13,13 @@
   <nav class="barre-nav">
     <div class="barre-nav__conteneur">
       <a href="{% url 'social:fil_actualite' %}" class="barre-nav__logo">
-        <span>🦋</span><span class="barre-nav__texte-logo">Brigi+</span>
+        <span class="barre-nav__logo-symbole">🦋</span><span class="barre-nav__texte-logo">Brigi+</span>
       </a>
 
-      <form class="barre-nav__recherche" action="{% url 'comptes:recherche' %}" method="get">
-        <input type="text" name="q" placeholder="Rechercher un utilisateur…" aria-label="Rechercher">
+      <form class="barre-nav__recherche" action="{% url 'comptes:recherche' %}" method="get" data-recherche-previsualisation
+            data-url-suggestions="{% url 'comptes:suggestions_recherche' %}">
+        <input type="text" name="q" placeholder="Rechercher un utilisateur…" aria-label="Rechercher" autocomplete="off">
+        <div class="recherche-previsualisation" style="display:none;"></div>
       </form>
 
       <div class="barre-nav__actions">

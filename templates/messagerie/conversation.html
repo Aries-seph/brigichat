@@ -29,7 +29,7 @@
         {% endfor %}
       </div>
 
-      <form class="barre-saisie-message" id="form-message" action="{% url 'messagerie:envoyer' conversation.pk %}">
+      <form class="barre-saisie-message" data-form="message" action="{% url 'messagerie:envoyer' conversation.pk %}">
         {% csrf_token %}
         <input type="text" name="text" id="champ-message" maxlength="1000" placeholder="Écrire un message…" autocomplete="off" required>
         <button type="submit" class="btn btn--primaire btn--petit">Envoyer</button>
@@ -37,36 +37,4 @@
     </div>
   </div>
 </div>
-
-<script>
-(function () {
-  const fil = document.getElementById("fil-messages");
-  fil.scrollTop = fil.scrollHeight;
-
-  const form = document.getElementById("form-message");
-  form.addEventListener("submit", async function (e) {
-    e.preventDefault();
-    const champ = document.getElementById("champ-message");
-    const texte = champ.value.trim();
-    if (!texte) return;
-
-    const corps = new FormData();
-    corps.append("text", texte);
-    const reponse = await fetch(form.action, {
-      method: "POST",
-      headers: { "X-CSRFToken": document.cookie.match(/csrftoken=([^;]+)/)?.[1] || "" },
-      body: corps,
-    });
-    const data = await reponse.json();
-    if (data.erreurs) { alert(data.erreurs.join("\n")); return; }
-
-    const bulle = document.createElement("div");
-    bulle.className = "bulle-message bulle-message--moi";
-    bulle.innerHTML = `${data.texte}<div style="font-size:10px;opacity:.7;margin-top:2px;">${data.heure}</div>`;
-    fil.appendChild(bulle);
-    fil.scrollTop = fil.scrollHeight;
-    champ.value = "";
-  });
-})();
-</script>
 {% endblock %}

@@ -23,6 +23,53 @@ async function requeteEcriture(url, donnees) {
   return reponse.json();
 }
 
+/* ---------- Confirmation avant soumission (remplace les onsubmit inline,
+   bloqués par la Content-Security-Policy : script-src 'self') ---------- */
+document.addEventListener("submit", (e) => {
+  const message = e.target.dataset ? e.target.dataset.confirm : null;
+  if (message && !window.confirm(message)) {
+    e.preventDefault();
+  }
+});
+
+/* ---------- Marquer une notification comme lue au clic (remplace onclick inline) ---------- */
+document.addEventListener("click", (e) => {
+  const lien = e.target.closest("[data-action='marquer-lu']");
+  if (!lien) return;
+  e.preventDefault();
+  const formulaire = document.getElementById(lien.dataset.formId);
+  if (formulaire) formulaire.submit();
+});
+
+/* ---------- Messagerie : envoi AJAX (remplace le <script> inline, bloqué par la CSP) ---------- */
+document.addEventListener("submit", async (e) => {
+  const form = e.target.closest("[data-form='message']");
+  if (!form) return;
+  e.preventDefault();
+  const champ = form.querySelector("#champ-message");
+  const texte = champ.value.trim();
+  if (!texte) return;
+
+  const data = await requeteEcriture(form.action, { text: texte });
+  if (data.erreurs) {
+    alert(data.erreurs.join("\n"));
+    return;
+  }
+
+  const fil = document.getElementById("fil-messages");
+  const bulle = document.createElement("div");
+  bulle.className = "bulle-message bulle-message--moi";
+  bulle.innerHTML = `${data.texte}<div style="font-size:10px;opacity:.7;margin-top:2px;">${data.heure}</div>`;
+  fil.appendChild(bulle);
+  fil.scrollTop = fil.scrollHeight;
+  champ.value = "";
+});
+
+document.addEventListener("DOMContentLoaded", () => {
+  const fil = document.getElementById("fil-messages");
+  if (fil) fil.scrollTop = fil.scrollHeight;
+});
+
 /* ---------- Thème clair / sombre (CLI-THE) ---------- */
 function appliquerTheme(theme) {
   document.documentElement.setAttribute("data-theme", theme);
@@ -43,6 +90,7 @@ document.addEventListener("click", async (e) => {
   try {
     const data = await requeteEcriture(url);
     bouton.classList.toggle("actif", data.aime);
+    bouton.querySelector("svg").setAttribute("fill", data.aime ? "currentColor" : "none");
     bouton.querySelector(".nb-likes").textContent = data.nb_likes;
     const badge = bouton.closest(".publication__actions").querySelector(".badge-coeur");
     if (badge) badge.style.display = data.coeur_actif ? "inline-flex" : "none";
@@ -150,16 +198,27 @@ document.addEventListener("click", async (e) => {
     document.querySelectorAll("[data-zone-reponse]").forEach((z) => z.remove());
     const id = boutonRepondre.dataset.id;
     const corps = document.querySelector(`[data-id="${id}"] > .commentaire__corps`);
+    const urlCommentaire = document.querySelector("[data-liste='commentaires']").dataset.urlCommentaire;
     corps.insertAdjacentHTML(
       "beforeend",
       `<div data-zone-reponse style="margin-top:8px;">
-        <form data-form="commentaire" action="${window.URL_AJOUTER_COMMENTAIRE}" data-parent-id="${id}">
-          <textarea placeholder="Votre réponse..." rows="2" required></textarea>
+        <form data-form="commentaire" action="${urlCommentaire}" data-parent-id="${id}">
+          <textarea placeholder="Votre réponse..." rows="2" required autofocus></textarea>
           <button class="btn btn--primaire btn--petit" type="submit" style="margin-top:6px;">Répondre</button>
         </form>
       </div>`
     );
+    corps.querySelector("[data-zone-reponse] textarea").focus();
   }
+});
+
+/* ---------- Republication (CLI-PUB-06) ---------- */
+document.addEventListener("click", async (e) => {
+  const bouton = e.target.closest("[data-action='republier']");
+  if (!bouton) return;
+  const data = await requeteEcriture(bouton.dataset.url);
+  bouton.classList.toggle("actif", data.republie);
+  bouton.querySelector(".nb-republications").textContent = data.nb_republications;
 });
 
 /* ---------- Notifications en temps réel (AJAX polling, CLI-NOT-03) ---------- */
@@ -194,6 +253,42 @@ setInterval(rafraichirCompteurNotifications, 30000);
       return;
     }
     if (e.target === superposition) superposition.style.display = "none";
+  });
+})();
+
+/* ---------- Prévisualisation de recherche (comptes suivis, puis résultats en direct) ---------- */
+(function () {
+  const formulaire = document.querySelector("[data-recherche-previsualisation]");
+  if (!formulaire) return;
+  const champ = formulaire.querySelector("input[name='q']");
+  const panneau = formulaire.querySelector(".recherche-previsualisation");
+  const urlSuggestions = formulaire.dataset.urlSuggestions;
+  let minuteur = null;
+
+  function ligneHtml(u) {
+    const avatar = u.avatar || "/static/img/avatar-defaut.svg";
+    return `<a class="recherche-previsualisation__ligne" href="/profil/${u.username}/">
+      <img class="avatar avatar--s" src="${avatar}" alt="">
+      <span>${u.username}</span>
+    </a>`;
+  }
+
+  async function chargerSuggestions() {
+    const reponse = await fetch(`${urlSuggestions}?q=${encodeURIComponent(champ.value.trim())}`);
+    const data = await reponse.json();
+    panneau.innerHTML = data.resultats.length
+      ? data.resultats.map(ligneHtml).join("")
+      : `<div class="recherche-previsualisation__vide">${champ.value.trim() ? "Aucun compte trouvé." : "Vous ne suivez encore personne."}</div>`;
+    panneau.style.display = "block";
+  }
+
+  champ.addEventListener("focus", chargerSuggestions);
+  champ.addEventListener("input", () => {
+    clearTimeout(minuteur);
+    minuteur = setTimeout(chargerSuggestions, 200);
+  });
+  document.addEventListener("click", (e) => {
+    if (!formulaire.contains(e.target)) panneau.style.display = "none";
   });
 })();
 
