@@ -34,5 +34,8 @@ class DernierActiviteMiddleware:
             now = timezone.now()
             derniere = user.derniere_activite
             if derniere is None or (now - derniere).total_seconds() > 60:
-                type(user).objects.filter(pk=user.pk).update(derniere_activite=now)
+                # `request.user` est un SimpleLazyObject : type(user) renverrait cette classe
+                # proxy et non le modèle réel. `user.__class__` est en revanche redirigé par
+                # SimpleLazyObject vers la classe de l'objet enveloppé (Utilisateur).
+                user.__class__.objects.filter(pk=user.pk).update(derniere_activite=now)
         return response
