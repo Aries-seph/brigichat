@@ -1,0 +1,23 @@
+{% load static %}
+<li class="commentaire" data-id="{{ commentaire.pk }}">
+  <img class="avatar avatar--s" src="{% if commentaire.author.profil.avatar_path %}{{ commentaire.author.profil.avatar_path.url }}{% else %}{% static 'img/avatar-defaut.svg' %}{% endif %}" alt="">
+  <div class="commentaire__corps">
+    <div class="commentaire__bulle">
+      <span class="commentaire__auteur">{{ commentaire.author.username }}</span>
+      <span class="commentaire__texte">{{ commentaire.texte_affiche }}</span>
+    </div>
+    <div class="commentaire__meta">
+      <span>{{ commentaire.created_at|date:"d/m/Y H:i" }}</span>
+      {% if not commentaire.is_deleted %}<button type="button" data-action="repondre" data-id="{{ commentaire.pk }}">Répondre</button>{% endif %}
+      {% if commentaire.nb_reponses_directes %}
+        <button type="button" data-action="voir-plus-reponses" data-id="{{ commentaire.pk }}">Voir plus ({{ commentaire.nb_reponses_directes }} réponses)</button>
+      {% endif %}
+      {% if commentaire.author_id == request.user.pk or request.user.est_admin %}
+        <form method="post" action="{% url 'social:supprimer_commentaire' commentaire.pk %}" style="display:inline;" onsubmit="return confirm('Supprimer ce commentaire ?');">
+          {% csrf_token %}<button type="submit">Supprimer</button>
+        </form>
+      {% endif %}
+    </div>
+    <ul class="reponses-conteneur" style="display:none"></ul>
+  </div>
+</li>

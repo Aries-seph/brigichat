@@ -1,0 +1,46 @@
+{% extends "administration/base_admin.html" %}
+{% block titre %}Signalements — Administration{% endblock %}
+{% block contenu_admin %}
+<h1>Signalements</h1>
+<div class="onglets">
+  <a href="?statut=non_traite" class="onglet {% if statut == 'non_traite' %}actif{% endif %}">Non traités</a>
+  <a href="?statut=traite" class="onglet {% if statut == 'traite' %}actif{% endif %}">Traités</a>
+  <a href="?statut=rejete" class="onglet {% if statut == 'rejete' %}actif{% endif %}">Rejetés</a>
+  <a href="?statut=tous" class="onglet {% if statut == 'tous' %}actif{% endif %}">Tous</a>
+</div>
+
+<div class="carte">
+  <table class="table-admin">
+    <thead><tr><th>Signalé par</th><th>Cible</th><th>Motif</th><th>Statut</th><th>Date</th><th>Action</th></tr></thead>
+    <tbody>
+      {% for s in page %}
+        <tr>
+          <td>{{ s.reporter.username }}</td>
+          <td>{{ s.get_target_type_display|default:s.target_type }} #{{ s.target_id }}</td>
+          <td>{{ s.get_reason_display }}{% if s.detail %} — {{ s.detail|truncatechars:40 }}{% endif %}</td>
+          <td><span class="etiquette etiquette--{{ s.status }}">{{ s.get_status_display }}</span></td>
+          <td>{{ s.created_at|date:"d/m/Y H:i" }}</td>
+          <td>
+            {% if s.status == 'non_traite' %}
+              <form method="post" action="{% url 'administration:traiter_signalement' s.pk %}" style="display:inline-flex; gap:6px;">
+                {% csrf_token %}
+                <button type="submit" name="statut" value="traite" class="btn btn--petit btn--primaire">Traiter</button>
+                <button type="submit" name="statut" value="rejete" class="btn btn--petit btn--fantome">Rejeter</button>
+              </form>
+            {% else %}
+              <span class="texte-faible" style="font-size:12px;">par {{ s.handled_by.username|default:"—" }}</span>
+            {% endif %}
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="6" class="texte-faible texte-centre">Aucun signalement ici.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<div class="flex-entre" style="margin-top:16px;">
+  {% if page.has_previous %}<a class="btn btn--contour btn--petit" href="?statut={{ statut }}&page={{ page.previous_page_number }}">← Précédent</a>{% else %}<span></span>{% endif %}
+  <span class="texte-faible">Page {{ page.number }} / {{ page.paginator.num_pages }}</span>
+  {% if page.has_next %}<a class="btn btn--contour btn--petit" href="?statut={{ statut }}&page={{ page.next_page_number }}">Suivant →</a>{% else %}<span></span>{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% load static %}
+{% block titre %}Publication de {{ post.author.username }} — Brigi+{% endblock %}
+{% block contenu %}
+<div class="conteneur">
+  <div class="colonne-centrale">
+    {% include "social/_carte_publication.html" %}
+
+    <div class="carte" style="padding:16px; margin-top:16px;">
+      <h3 style="font-size:15px;">Commentaires ({{ post.nb_commentaires }})</h3>
+
+      <form data-form="commentaire" action="{% url 'social:ajouter_commentaire' post.pk %}" style="margin-bottom:18px;">
+        {% csrf_token %}
+        <textarea rows="2" maxlength="1000" placeholder="Ajouter un commentaire…" required></textarea>
+        <button class="btn btn--primaire btn--petit" type="submit" style="margin-top:6px;">Commenter</button>
+      </form>
+
+      <ul data-liste="commentaires">
+        {% for c in commentaires %}
+          {% include "social/_commentaire.html" with commentaire=c %}
+        {% empty %}
+          <li class="texte-faible">Aucun commentaire pour le moment. Lancez la discussion !</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+<script>window.URL_AJOUTER_COMMENTAIRE = "{% url 'social:ajouter_commentaire' post.pk %}";</script>
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% load static %}
+{% block titre %}Notifications — Brigi+{% endblock %}
+{% block contenu %}
+<div class="conteneur">
+  <div class="colonne-centrale">
+    <div class="flex-entre" style="margin-bottom:12px;">
+      <h2 style="margin:0;">Notifications</h2>
+      {% if notifications_non_lues > 0 %}
+        <form method="post" action="{% url 'notifications:tout_marquer_lu' %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn--fantome btn--petit">Tout marquer comme lu</button>
+        </form>
+      {% endif %}
+    </div>
+
+    <div class="carte">
+      {% for n in notifications %}
+        <a href="#" class="notif-item {% if not n.is_read %}non-lue{% endif %}"
+           {% if not n.is_read %}onclick="document.getElementById('lu-{{ n.pk }}').submit(); return false;"{% endif %}>
+          <img class="avatar avatar--s" src="{% if n.actor.profil.avatar_path %}{{ n.actor.profil.avatar_path.url }}{% else %}{% static 'img/avatar-defaut.svg' %}{% endif %}" alt="">
+          <div class="notif-item__texte">
+            <strong>{{ n.actor.username }}</strong>
+            {% if n.acteurs_supplementaires > 0 %}et {{ n.acteurs_supplementaires }} autre{{ n.acteurs_supplementaires|pluralize }}{% endif %}
+            {% if n.type == 'like' %}a aimé votre publication.
+            {% elif n.type == 'comment' %}a commenté votre publication.
+            {% elif n.type == 'reply' %}a répondu à votre commentaire.
+            {% elif n.type == 'follow' %}a commencé à vous suivre.
+            {% elif n.type == 'repost' %}a republié votre publication.
+            {% elif n.type == 'message' %}vous a envoyé un message.
+            {% else %}a interagi avec votre contenu.{% endif %}
+            <div class="texte-faible" style="font-size:11px; margin-top:4px;">{{ n.created_at|timesince }}</div>
+          </div>
+        </a>
+        <form method="post" action="{% url 'notifications:marquer_lu' n.pk %}" id="lu-{{ n.pk }}" style="display:none;">{% csrf_token %}</form>
+      {% empty %}
+        <div class="vide-etat">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M18 8a6 6 0 00-12 0c0 7-3 9-3 9h18s-3-2-3-9"/></svg>
+          <p>Vous êtes à jour, aucune notification.</p>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

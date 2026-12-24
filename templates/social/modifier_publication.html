@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block titre %}Modifier la publication — Brigi+{% endblock %}
+{% block contenu %}
+<div class="conteneur">
+  <div class="colonne-centrale">
+    <div class="carte" style="padding:20px;">
+      <h2>Modifier la publication</h2>
+      {% if erreurs %}<ul class="liste-erreurs">{% for e in erreurs %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+      <form method="post">
+        {% csrf_token %}
+        <div class="champ">
+          <label for="text">Texte</label>
+          <textarea id="text" name="text" rows="5" maxlength="2000">{{ post.text }}</textarea>
+        </div>
+        <div class="flex gap-8">
+          <button type="submit" class="btn btn--primaire">Enregistrer</button>
+          <a href="{% url 'social:detail_publication' post.pk %}" class="btn btn--fantome">Annuler</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

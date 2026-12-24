@@ -1,0 +1,65 @@
+{% extends "administration/base_admin.html" %}
+{% block titre %}{{ utilisateur_cible.username }} — Administration{% endblock %}
+{% block contenu_admin %}
+<a href="{% url 'administration:utilisateurs' %}" class="texte-faible" style="font-size:13px;">← Retour à la liste</a>
+<h1>{{ utilisateur_cible.username }}</h1>
+<p class="texte-faible">{{ utilisateur_cible.email }} · inscrit le {{ utilisateur_cible.date_joined|date:"d/m/Y" }}</p>
+
+<div class="flex gap-8" style="margin:16px 0 24px;">
+  <form method="post" action="{% url 'administration:basculer_blocage' utilisateur_cible.pk %}">
+    {% csrf_token %}
+    <button type="submit" class="btn {% if utilisateur_cible.is_blocked %}btn--contour{% else %}btn--danger{% endif %}">
+      {% if utilisateur_cible.is_blocked %}Débloquer{% else %}Bloquer{% endif %}
+    </button>
+  </form>
+  <form method="post" action="{% url 'administration:basculer_desactivation' utilisateur_cible.pk %}">
+    {% csrf_token %}
+    <button type="submit" class="btn btn--contour">{% if utilisateur_cible.is_active %}Désactiver{% else %}Réactiver{% endif %}</button>
+  </form>
+  <form method="post" action="{% url 'administration:promouvoir_utilisateur' utilisateur_cible.pk %}" onsubmit="return confirm('Promouvoir cet utilisateur en administrateur ?');">
+    {% csrf_token %}
+    <button type="submit" class="btn btn--contour">Promouvoir administrateur</button>
+  </form>
+  <form method="post" action="{% url 'administration:supprimer_utilisateur' utilisateur_cible.pk %}" onsubmit="return confirm('Supprimer définitivement ce compte ?');">
+    {% csrf_token %}
+    <button type="submit" class="btn btn--danger">Supprimer le compte</button>
+  </form>
+</div>
+
+<h3>Publications récentes</h3>
+<div class="carte" style="margin-bottom:24px;">
+  <table class="table-admin">
+    <thead><tr><th>Texte</th><th>Date</th><th>Likes</th><th></th></tr></thead>
+    <tbody>
+      {% for p in publications %}
+        <tr>
+          <td>{{ p.text|truncatechars:60 }}</td>
+          <td>{{ p.created_at|date:"d/m/Y" }}</td>
+          <td>{{ p.nb_likes }}</td>
+          <td>
+            <form method="post" action="{% url 'administration:moderer_suppression' 'post' p.pk %}" onsubmit="return confirm('Supprimer cette publication ?');">
+              {% csrf_token %}<button type="submit" class="btn btn--petit btn--danger">Supprimer</button>
+            </form>
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="4" class="texte-faible texte-centre">Aucune publication.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<h3>Signalements liés à ce profil</h3>
+<div class="carte">
+  <table class="table-admin">
+    <thead><tr><th>Motif</th><th>Statut</th><th>Date</th></tr></thead>
+    <tbody>
+      {% for s in signalements %}
+        <tr><td>{{ s.get_reason_display }}</td><td><span class="etiquette etiquette--{{ s.status }}">{{ s.get_status_display }}</span></td><td>{{ s.created_at|date:"d/m/Y" }}</td></tr>
+      {% empty %}
+        <tr><td colspan="3" class="texte-faible texte-centre">Aucun signalement.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

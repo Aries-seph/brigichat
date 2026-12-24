@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% load static %}
+{% block titre %}{{ profil_utilisateur.username }} — Brigi+{% endblock %}
+{% block contenu %}
+<div class="conteneur">
+  <div class="colonne-centrale">
+
+    <div class="couverture-profil">
+      {% if profil_utilisateur.profil.cover_path %}<img src="{{ profil_utilisateur.profil.cover_path.url }}" style="width:100%;height:100%;object-fit:cover;border-radius:var(--rayon-l);" alt="">{% endif %}
+    </div>
+
+    <div class="entete-profil">
+      <img class="avatar avatar--xl" src="{% if profil_utilisateur.profil.avatar_path %}{{ profil_utilisateur.profil.avatar_path.url }}{% else %}{% static 'img/avatar-defaut.svg' %}{% endif %}" alt="">
+      <div class="entete-profil__infos">
+        <h2 style="margin-bottom:2px;">{{ profil_utilisateur.username }}</h2>
+        {% if profil_utilisateur.profil.job or profil_utilisateur.profil.city %}
+          <p class="texte-faible" style="font-size:13px;">{{ profil_utilisateur.profil.job }}{% if profil_utilisateur.profil.job and profil_utilisateur.profil.city %} · {% endif %}{{ profil_utilisateur.profil.city }}</p>
+        {% endif %}
+      </div>
+      {% if est_mon_profil %}
+        <a href="{% url 'comptes:edition_profil' %}" class="btn btn--contour">Modifier le profil</a>
+      {% else %}
+        <button type="button" class="btn {% if deja_abonne %}btn--contour{% else %}btn--primaire{% endif %}"
+                data-action="abonnement" data-url="{% url 'social:basculer_abonnement' profil_utilisateur.username %}">
+          {% if deja_abonne %}Abonné{% else %}S'abonner{% endif %}
+        </button>
+        <a href="{% url 'messagerie:demarrer' profil_utilisateur.username %}" class="btn btn--fantome">Message</a>
+        <a href="{% url 'social:signaler' 'profile' profil_utilisateur.pk %}" class="btn btn--fantome">Signaler</a>
+      {% endif %}
+    </div>
+
+    {% if profil_utilisateur.profil.bio %}<p style="padding:0 20px; margin-top:14px;">{{ profil_utilisateur.profil.bio }}</p>{% endif %}
+
+    <div class="stats-profil">
+      <div><b>{{ nb_publications }}</b><span>Publications</span></div>
+      <a href="{% url 'comptes:relations' profil_utilisateur.username 'abonnes' %}"><b data-compteur="abonnes">{{ nb_abonnes }}</b><span>Abonnés</span></a>
+      <a href="{% url 'comptes:relations' profil_utilisateur.username 'abonnements' %}"><b>{{ nb_abonnements }}</b><span>Abonnements</span></a>
+    </div>
+
+    <div class="onglets" style="margin:20px 20px 0;">
+      <a href="?onglet=publications" class="onglet {% if onglet == 'publications' %}actif{% endif %}">Publications</a>
+      <a href="?onglet=stories" class="onglet {% if onglet == 'stories' %}actif{% endif %}">Stories</a>
+    </div>
+
+    <div style="padding:16px 20px;">
+      {% if onglet == 'publications' %}
+        {% for post in publications %}
+          {% include "social/_carte_publication.html" %}
+        {% empty %}
+          <div class="vide-etat"><p>Aucune publication pour le moment.</p></div>
+        {% endfor %}
+      {% elif onglet == 'stories' %}
+        <div style="display:grid; grid-template-columns:repeat(auto-fill,minmax(110px,1fr)); gap:10px;">
+          {% for story in stories %}
+            <img src="{{ story.image_path.url }}" style="width:100%; aspect-ratio:9/16; object-fit:cover; border-radius:var(--rayon-s);" alt="">
+          {% empty %}
+            <p class="texte-faible">Aucune story active.</p>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,117 @@
+/* ===========================================================
+   Brigi+ Chat — Design tokens
+   Palette : un bleu électrique encré dans un fond presque-noir,
+   pensé pour une appli (pas un site vitrine) : dense, posée, lisible.
+   =========================================================== */
+
+:root {
+  /* Surfaces */
+  --fond: #F6F7FB;
+  --fond-eleve: #FFFFFF;
+  --fond-survol: #EEF0F7;
+  --bordure: #E2E5F0;
+  --bordure-forte: #CBD0E3;
+
+  /* Texte */
+  --texte: #12131A;
+  --texte-doux: #5B5F72;
+  --texte-faible: #8A8EA3;
+  --texte-inverse: #FFFFFF;
+
+  /* Accent (identité de marque) */
+  --accent: #3D5BFF;
+  --accent-hover: #2F47DB;
+  --accent-faible: #E8ECFF;
+  --accent-texte: #FFFFFF;
+
+  /* Cœur rouge (badge 10+ likes, section 5.4) */
+  --coeur: #E0245E;
+  --coeur-faible: #FCE4EC;
+
+  /* États */
+  --succes: #1C9A6C;
+  --erreur: #D32F2F;
+  --erreur-faible: #FBE9E9;
+  --avertissement: #C98A00;
+
+  /* Présence en ligne */
+  --en-ligne: #2BD67B;
+
+  /* Rayon / ombre / rythme */
+  --rayon-s: 10px;
+  --rayon-m: 16px;
+  --rayon-l: 22px;
+  --rayon-pilule: 999px;
+
+  --ombre-s: 0 1px 2px rgba(18, 19, 26, 0.06), 0 1px 1px rgba(18, 19, 26, 0.04);
+  --ombre-m: 0 4px 16px rgba(18, 19, 26, 0.08);
+  --ombre-l: 0 12px 32px rgba(18, 19, 26, 0.14);
+
+  --barre-hauteur: 60px;
+  --largeur-contenu: 620px;
+  --largeur-app: 1120px;
+
+  --transition-rapide: 140ms cubic-bezier(.4,0,.2,1);
+  --transition: 220ms cubic-bezier(.4,0,.2,1);
+
+  color-scheme: light;
+}
+
+/* Thème sombre : soit préférence système, soit choix explicite (persistant, CLI-THE-02) */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="clair"]) {
+    --fond: #0E0F14;
+    --fond-eleve: #171821;
+    --fond-survol: #1E202B;
+    --bordure: #2A2C3A;
+    --bordure-forte: #3A3D52;
+
+    --texte: #F2F3F8;
+    --texte-doux: #ACAFC4;
+    --texte-faible: #74778C;
+    --texte-inverse: #12131A;
+
+    --accent: #5B74FF;
+    --accent-hover: #7688FF;
+    --accent-faible: #1C2142;
+
+    --coeur: #FF5C85;
+    --coeur-faible: #3A1826;
+
+    --erreur-faible: #3A1C1C;
+
+    --ombre-s: 0 1px 2px rgba(0,0,0,.4);
+    --ombre-m: 0 4px 20px rgba(0,0,0,.45);
+    --ombre-l: 0 16px 40px rgba(0,0,0,.55);
+
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="sombre"] {
+  --fond: #0E0F14;
+  --fond-eleve: #171821;
+  --fond-survol: #1E202B;
+  --bordure: #2A2C3A;
+  --bordure-forte: #3A3D52;
+
+  --texte: #F2F3F8;
+  --texte-doux: #ACAFC4;
+  --texte-faible: #74778C;
+  --texte-inverse: #12131A;
+
+  --accent: #5B74FF;
+  --accent-hover: #7688FF;
+  --accent-faible: #1C2142;
+
+  --coeur: #FF5C85;
+  --coeur-faible: #3A1826;
+
+  --erreur-faible: #3A1C1C;
+
+  --ombre-s: 0 1px 2px rgba(0,0,0,.4);
+  --ombre-m: 0 4px 20px rgba(0,0,0,.45);
+  --ombre-l: 0 16px 40px rgba(0,0,0,.55);
+
+  color-scheme: dark;
+}

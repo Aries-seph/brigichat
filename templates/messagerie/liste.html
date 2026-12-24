@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% load static %}
+{% block titre %}Messagerie — Brigi+{% endblock %}
+{% block contenu %}
+<div class="conteneur">
+  <div class="colonne-centrale">
+    <h2>Messagerie</h2>
+    <div class="carte">
+      {% for ligne in lignes %}
+        <a href="{% url 'messagerie:conversation' ligne.pk %}" class="conversation-item">
+          <span class="statut-presence{% if ligne.autre.est_en_ligne %} en-ligne{% endif %}">
+            <img class="avatar" src="{% if ligne.autre.profil.avatar_path %}{{ ligne.autre.profil.avatar_path.url }}{% else %}{% static 'img/avatar-defaut.svg' %}{% endif %}" alt="">
+          </span>
+          <div style="flex:1;">
+            <div class="conversation-item__nom">{{ ligne.autre.username }}</div>
+            <div class="conversation-item__apercu">{{ ligne.dernier_texte|default:"Démarrez la conversation…" }}</div>
+          </div>
+        </a>
+      {% empty %}
+        <div class="vide-etat">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+          <p>Aucune conversation. Visitez un profil pour envoyer un message.</p>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

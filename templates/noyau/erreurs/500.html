@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Erreur serveur — Brigi+</title>
+  <!-- Volontairement sans {% static %} : la page 500 doit rester affichable même si
+       le gabarit d'origine de l'erreur vient d'une panne d'infrastructure. -->
+  <style>
+    body{margin:0;background:#0E0F14;color:#F2F3F8;font-family:-apple-system,Segoe UI,Roboto,sans-serif;
+      min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;}
+    .code{font-size:84px;font-weight:800;color:#5B74FF;line-height:1;}
+    p{color:#ACAFC4;max-width:420px;margin:10px 0 24px;}
+    a{background:#5B74FF;color:#fff;padding:10px 20px;border-radius:999px;text-decoration:none;font-weight:600;}
+  </style>
+</head>
+<body>
+  <div class="code">500</div>
+  <h1>Une erreur est survenue</h1>
+  <p>Le problème a été journalisé. Merci de réessayer dans un instant.</p>
+  <a href="/">Retour à l'accueil</a>
+</body>
+</html>

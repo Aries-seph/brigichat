@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% load static %}
+{% block titre %}Fil d'actualité — Brigi+{% endblock %}
+{% block contenu %}
+<div class="conteneur">
+  <div class="colonne-centrale">
+
+    <div class="carte" style="padding:16px; margin-bottom:16px;">
+      <a href="{% url 'social:creer_publication' %}" class="flex gap-8" style="color:var(--texte-faible);">
+        <img class="avatar" src="{% if user.profil.avatar_path %}{{ user.profil.avatar_path.url }}{% else %}{% static 'img/avatar-defaut.svg' %}{% endif %}" alt="">
+        <span style="flex:1; background:var(--fond-survol); padding:10px 16px; border-radius:999px;">Exprimez-vous, {{ user.username }}…</span>
+      </a>
+    </div>
+
+    <div class="onglets">
+      <a href="?onglet=tous" class="onglet {% if onglet == 'tous' %}actif{% endif %}">Tous</a>
+      <a href="?onglet=abonnements" class="onglet {% if onglet == 'abonnements' %}actif{% endif %}">Abonnements</a>
+    </div>
+
+    {% if page.object_list %}
+      {% for post in page %}
+        {% include "social/_carte_publication.html" %}
+      {% endfor %}
+
+      <div class="flex-entre" style="margin:20px 0 40px;">
+        {% if page.has_previous %}<a class="btn btn--contour" href="?onglet={{ onglet }}&page={{ page.previous_page_number }}">← Précédent</a>{% else %}<span></span>{% endif %}
+        <span class="texte-faible">Page {{ page.number }} / {{ page.paginator.num_pages }}</span>
+        {% if page.has_next %}<a class="btn btn--contour" href="?onglet={{ onglet }}&page={{ page.next_page_number }}">Suivant →</a>{% else %}<span></span>{% endif %}
+      </div>
+    {% else %}
+      <div class="vide-etat">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+        <p>{% if onglet == 'abonnements' %}Abonnez-vous à des personnes pour voir leurs publications ici.{% else %}Aucune publication pour le moment. Soyez le premier à partager quelque chose !{% endif %}</p>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

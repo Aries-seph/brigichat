@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block titre %}Nouvelle publication — Brigi+{% endblock %}
+{% block contenu %}
+<div class="conteneur">
+  <div class="colonne-centrale">
+    <div class="carte" style="padding:20px;">
+      <h2>Nouvelle publication</h2>
+      {% if erreurs %}<ul class="liste-erreurs">{% for e in erreurs %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="champ">
+          <label for="text">Que voulez-vous partager ?</label>
+          <textarea id="text" name="text" rows="5" maxlength="2000" placeholder="Racontez un succès, un échec, une idée…">{{ texte }}</textarea>
+        </div>
+        <div class="champ">
+          <label for="champ-images">Images (4 maximum, 2 Mo chacune)</label>
+          <input type="file" id="champ-images" name="images" accept="image/png, image/jpeg" multiple>
+          <div id="apercu-images" style="display:flex; gap:8px; margin-top:8px;"></div>
+        </div>
+        <div class="champ">
+          <label class="case-a-cocher"><input type="checkbox" name="allow_download" checked> Autoriser le téléchargement des images</label>
+        </div>
+        <div class="champ">
+          <label class="case-a-cocher"><input type="checkbox" name="allow_repost" checked> Autoriser la republication</label>
+        </div>
+        <div class="flex gap-8">
+          <button type="submit" class="btn btn--primaire">Publier</button>
+          <a href="{% url 'social:fil_actualite' %}" class="btn btn--fantome">Annuler</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block titre %}Signaler un contenu — Brigi+{% endblock %}
+{% block contenu %}
+<div class="conteneur">
+  <div class="colonne-centrale">
+    <div class="carte" style="padding:20px; max-width:480px; margin:0 auto;">
+      <h2>Signaler ce contenu</h2>
+      {% if erreurs %}<ul class="liste-erreurs">{% for e in erreurs %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+      <form method="post">
+        {% csrf_token %}
+        <div class="champ">
+          <label for="reason">Motif</label>
+          <select id="reason" name="reason" required>
+            {% for valeur, libelle in motifs %}<option value="{{ valeur }}">{{ libelle }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="champ">
+          <label for="detail">Précision (facultatif)</label>
+          <textarea id="detail" name="detail" rows="3" maxlength="500"></textarea>
+        </div>
+        <div class="flex gap-8">
+          <button type="submit" class="btn btn--danger">Envoyer le signalement</button>
+          <a href="{% url 'social:fil_actualite' %}" class="btn btn--fantome">Annuler</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

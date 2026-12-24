@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block titre %}Modifier mon profil — Brigi+{% endblock %}
+{% block contenu %}
+<div class="conteneur">
+  <div class="colonne-centrale">
+    <div class="carte" style="padding:20px;">
+      <h2>Modifier mon profil</h2>
+      {% if erreurs %}<ul class="liste-erreurs">{% for e in erreurs %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="champ">
+          <label for="avatar_path">Photo de profil</label>
+          <input type="file" id="avatar_path" name="avatar_path" accept="image/png, image/jpeg">
+        </div>
+        <div class="champ">
+          <label for="bio">Biographie</label>
+          <textarea id="bio" name="bio" rows="3" maxlength="500">{{ profil_obj.bio }}</textarea>
+        </div>
+        <div class="champ">
+          <label for="city">Ville</label>
+          <input type="text" id="city" name="city" maxlength="200" value="{{ profil_obj.city }}">
+        </div>
+        <div class="champ">
+          <label for="job">Profession</label>
+          <input type="text" id="job" name="job" maxlength="200" value="{{ profil_obj.job }}">
+        </div>
+        <div class="champ">
+          <label for="interests">Centres d'intérêt</label>
+          <input type="text" id="interests" name="interests" maxlength="200" value="{{ profil_obj.interests }}">
+        </div>
+        <div class="champ">
+          <label for="external_link">Lien externe</label>
+          <input type="url" id="external_link" name="external_link" maxlength="200" value="{{ profil_obj.external_link }}">
+        </div>
+        <button type="submit" class="btn btn--primaire">Enregistrer</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block titre %}Inscription — Brigi+{% endblock %}
+{% block contenu %}
+<div class="carte-auth">
+  <div class="carte-auth__logo">🦋 Brigi+</div>
+  <p class="carte-auth__slogan">« L'échec est aussi une bénédiction »</p>
+
+  {% if erreurs %}
+    <ul class="liste-erreurs">{% for e in erreurs %}<li>{{ e }}</li>{% endfor %}</ul>
+  {% endif %}
+
+  <form method="post">
+    {% csrf_token %}
+    <div class="champ">
+      <label for="username">Nom d'utilisateur</label>
+      <input type="text" id="username" name="username" value="{{ valeurs.username }}" required autofocus>
+    </div>
+    <div class="champ">
+      <label for="email">E-mail</label>
+      <input type="email" id="email" name="email" value="{{ valeurs.email }}" required>
+    </div>
+    <div class="champ">
+      <label for="password">Mot de passe</label>
+      <input type="password" id="password" name="password" required>
+    </div>
+    <div class="champ">
+      <label for="password_confirm">Confirmation du mot de passe</label>
+      <input type="password" id="password_confirm" name="password_confirm" required>
+    </div>
+    <button type="submit" class="btn btn--primaire btn--pleine-largeur">Créer mon compte</button>
+  </form>
+
+  <p class="texte-centre texte-faible" style="margin-top:20px; font-size:13px;">
+    Déjà inscrit ? <a href="{% url 'comptes:connexion' %}" style="color:var(--accent); font-weight:600;">Se connecter</a>
+  </p>
+</div>
+{% endblock %}

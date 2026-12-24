@@ -1,0 +1,58 @@
+{% load static %}
+<article class="carte publication" data-post-id="{{ post.pk }}">
+  <div class="publication__entete">
+    <a href="{% url 'comptes:profil' post.author.username %}" class="statut-presence{% if post.author.est_en_ligne %} en-ligne{% endif %}">
+      {% if post.author.profil.avatar_path %}
+        <img class="avatar" src="{{ post.author.profil.avatar_path.url }}" alt="">
+      {% else %}
+        <img class="avatar" src="{% static 'img/avatar-defaut.svg' %}" alt="">
+      {% endif %}
+    </a>
+    <div>
+      <a href="{% url 'comptes:profil' post.author.username %}" class="publication__auteur">{{ post.author.username }}</a>
+      <div class="publication__meta">
+        {{ post.created_at|date:"d M Y, H:i" }}{% if post.a_ete_modifie %} · modifié{% endif %}
+      </div>
+    </div>
+  </div>
+
+  {% if post.text %}<p class="publication__texte">{{ post.text }}</p>{% endif %}
+
+  {% if post.images.all %}
+    <div class="publication__images publication__images--{{ post.images.all|length }}">
+      {% for img in post.images.all %}
+        <img src="{{ img.path.url }}" alt="">
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <div class="publication__actions">
+    <button type="button" class="action-bouton pouce{% if post.pk in ids_aimes %} actif{% endif %}"
+            data-action="like" data-url="{% url 'social:basculer_like' post.pk %}">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 9V5a3 3 0 00-6 0v4H4l-1 11h18l-2-11z"/></svg>
+      <span class="nb-likes">{{ post.nb_likes }}</span>
+    </button>
+    <span class="badge-coeur" style="display:{% if post.coeur_actif %}inline-flex{% else %}none{% endif %}">
+      <svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-10-9.3C.4 8.2 2.3 4 6.4 4c2.1 0 3.8 1.2 5.6 3.6C13.8 5.2 15.5 4 17.6 4 21.7 4 23.6 8.2 22 11.7 19.5 16.4 12 21 12 21z"/></svg>
+    </span>
+    <a href="{% url 'social:detail_publication' post.pk %}" class="action-bouton">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+      {{ post.nb_commentaires }}
+    </a>
+    {% if post.allow_repost %}
+    <button type="button" class="action-bouton">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 014-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 01-4 4H3"/></svg>
+      {{ post.nb_republications }}
+    </button>
+    {% endif %}
+    {% if post.author_id == request.user.pk %}
+      <a href="{% url 'social:modifier_publication' post.pk %}" class="action-bouton" style="margin-left:auto;">Modifier</a>
+      <form method="post" action="{% url 'social:supprimer_publication' post.pk %}" onsubmit="return confirm('Supprimer cette publication ?');">
+        {% csrf_token %}
+        <button type="submit" class="action-bouton" style="color:var(--erreur);">Supprimer</button>
+      </form>
+    {% else %}
+      <a href="{% url 'social:signaler' 'post' post.pk %}" class="action-bouton" style="margin-left:auto;">Signaler</a>
+    {% endif %}
+  </div>
+</article>

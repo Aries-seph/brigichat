@@ -1,0 +1,29 @@
+{% load static %}<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Connexion administration — Brigi+</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="stylesheet" href="{% static 'css/main.css' %}">
+</head>
+<body>
+  <div class="carte-auth">
+    <div class="carte-auth__logo">🦋 Brigi+</div>
+    <p class="carte-auth__slogan">Espace d'administration</p>
+    {% if erreurs %}<ul class="liste-erreurs">{% for e in erreurs %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+    <form method="post">
+      {% csrf_token %}
+      <div class="champ">
+        <label for="username">Identifiant</label>
+        <input type="text" id="username" name="username" required autofocus>
+      </div>
+      <div class="champ">
+        <label for="password">Mot de passe</label>
+        <input type="password" id="password" name="password" required>
+      </div>
+      <button type="submit" class="btn btn--primaire btn--pleine-largeur">Accéder à l'administration</button>
+    </form>
+  </div>
+</body>
+</html>

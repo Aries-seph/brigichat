@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% load static %}
+{% block titre %}{{ autre.username }} — Messagerie{% endblock %}
+{% block contenu %}
+<div class="conteneur">
+  <div class="colonne-centrale">
+    <div class="carte" style="overflow:hidden;">
+      <div class="flex gap-8" style="padding:14px 16px; border-bottom:1px solid var(--bordure);">
+        <a href="{% url 'messagerie:liste' %}" class="barre-nav__icone" style="width:32px;height:32px;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        </a>
+        <span class="statut-presence{% if autre.est_en_ligne %} en-ligne{% endif %}">
+          <img class="avatar" src="{% if autre.profil.avatar_path %}{{ autre.profil.avatar_path.url }}{% else %}{% static 'img/avatar-defaut.svg' %}{% endif %}" alt="">
+        </span>
+        <div>
+          <a href="{% url 'comptes:profil' autre.username %}" style="font-weight:700;">{{ autre.username }}</a>
+          <div class="texte-faible" style="font-size:12px;">{% if autre.est_en_ligne %}En ligne{% else %}Hors ligne{% endif %}</div>
+        </div>
+      </div>
+
+      <div class="fil-messages" id="fil-messages">
+        {% for m in messages_liste %}
+          <div class="bulle-message {% if m.sender_id == request.user.pk %}bulle-message--moi{% else %}bulle-message--autre{% endif %}">
+            {{ m.text }}
+            <div style="font-size:10px; opacity:.7; margin-top:2px;">{{ m.sent_at|date:"H:i" }}</div>
+          </div>
+        {% empty %}
+          <p class="texte-faible texte-centre" style="margin-top:40px;">Envoyez le premier message à {{ autre.username }} 👋</p>
+        {% endfor %}
+      </div>
+
+      <form class="barre-saisie-message" id="form-message" action="{% url 'messagerie:envoyer' conversation.pk %}">
+        {% csrf_token %}
+        <input type="text" name="text" id="champ-message" maxlength="1000" placeholder="Écrire un message…" autocomplete="off" required>
+        <button type="submit" class="btn btn--primaire btn--petit">Envoyer</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  const fil = document.getElementById("fil-messages");
+  fil.scrollTop = fil.scrollHeight;
+
+  const form = document.getElementById("form-message");
+  form.addEventListener("submit", async function (e) {
+    e.preventDefault();
+    const champ = document.getElementById("champ-message");
+    const texte = champ.value.trim();
+    if (!texte) return;
+
+    const corps = new FormData();
+    corps.append("text", texte);
+    const reponse = await fetch(form.action, {
+      method: "POST",
+      headers: { "X-CSRFToken": document.cookie.match(/csrftoken=([^;]+)/)?.[1] || "" },
+      body: corps,
+    });
+    const data = await reponse.json();
+    if (data.erreurs) { alert(data.erreurs.join("\n")); return; }
+
+    const bulle = document.createElement("div");
+    bulle.className = "bulle-message bulle-message--moi";
+    bulle.innerHTML = `${data.texte}<div style="font-size:10px;opacity:.7;margin-top:2px;">${data.heure}</div>`;
+    fil.appendChild(bulle);
+    fil.scrollTop = fil.scrollHeight;
+    champ.value = "";
+  });
+})();
+</script>
+{% endblock %}

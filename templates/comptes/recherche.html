@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% load static %}
+{% block titre %}Recherche — Brigi+{% endblock %}
+{% block contenu %}
+<div class="conteneur">
+  <div class="colonne-centrale">
+    <h2>Résultats pour « {{ terme }} »</h2>
+    <div class="carte">
+      {% for u in resultats %}
+        <a href="{% url 'comptes:profil' u.username %}" class="conversation-item">
+          <img class="avatar" src="{% if u.profil.avatar_path %}{{ u.profil.avatar_path.url }}{% else %}{% static 'img/avatar-defaut.svg' %}{% endif %}" alt="">
+          <span class="conversation-item__nom">{{ u.username }}</span>
+        </a>
+      {% empty %}
+        <div class="vide-etat"><p>Aucun utilisateur trouvé.</p></div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

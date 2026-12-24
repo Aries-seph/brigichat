@@ -1,0 +1,13 @@
+{% extends "administration/base_admin.html" %}
+{% block titre %}Tableau de bord — Administration{% endblock %}
+{% block contenu_admin %}
+<h1>Tableau de bord</h1>
+<div class="grille-stats">
+  <div class="carte stat-carte"><b>{{ nb_utilisateurs }}</b><span>Utilisateurs</span></div>
+  <div class="carte stat-carte"><b>{{ nb_publications }}</b><span>Publications</span></div>
+  <div class="carte stat-carte"><b>{{ nb_commentaires }}</b><span>Commentaires</span></div>
+  <div class="carte stat-carte"><b>{{ nb_likes }}</b><span>Likes</span></div>
+  <div class="carte stat-carte"><b>{{ nb_signalements_non_traites }}</b><span>Signalements à traiter</span></div>
+</div>
+<p class="texte-faible">Utilisez le menu à gauche pour gérer les utilisateurs, traiter les signalements ou exporter les données.</p>
+{% endblock %}
