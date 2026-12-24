@@ -16,6 +16,14 @@ from .decorators import role_admin_requis, verifier_session_admin
 from .models import Report
 
 
+def _cellule_sure(valeur):
+    """SEC-15 (bonus) : neutralise l'injection de formule CSV (=, +, -, @ en tête de cellule)."""
+    texte = str(valeur)
+    if texte[:1] in ("=", "+", "-", "@"):
+        return "'" + texte
+    return texte
+
+
 @require_http_methods(["GET", "POST"])
 def connexion_admin(request):
     """Page de connexion admin distincte de celle du client (ADM-ACC-02)."""
@@ -192,7 +200,7 @@ def export_utilisateurs_csv(request):
     writer = csv.writer(response)
     writer.writerow(["id", "username", "email", "date_joined", "is_blocked", "is_active"])
     for u in Utilisateur.objects.filter(role=Utilisateur.Role.CLIENT):
-        writer.writerow([u.pk, u.username, u.email, u.date_joined, u.is_blocked, u.is_active])
+        writer.writerow([u.pk, _cellule_sure(u.username), _cellule_sure(u.email), u.date_joined, u.is_blocked, u.is_active])
     return response
 
 
@@ -205,7 +213,7 @@ def export_publications_csv(request):
     writer = csv.writer(response)
     writer.writerow(["id", "auteur", "created_at", "nb_likes", "nb_commentaires"])
     for p in Post.objects.filter(is_deleted=False):
-        writer.writerow([p.pk, p.author.username, p.created_at, p.nb_likes, p.nb_commentaires])
+        writer.writerow([p.pk, _cellule_sure(p.author.username), p.created_at, p.nb_likes, p.nb_commentaires])
     return response
 
 

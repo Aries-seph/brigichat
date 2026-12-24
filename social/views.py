@@ -1,16 +1,18 @@
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
-from django.http import JsonResponse, HttpResponseForbidden
+from django.db import models
+from django.http import FileResponse, JsonResponse, HttpResponseForbidden
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_http_methods, require_POST
 
 from comptes.models import Utilisateur
 from noyau import validation
+from noyau.throttle import limiter_debit
 from notifications.services import notifier
 from administration.models import Report
 
-from .models import Comment, Follow, Like, Post, PostImage, Repost
+from .models import Comment, Follow, Like, Post, PostImage, Repost, Story, StoryView
 
 
 MAX_IMAGES_PAR_PUBLICATION = 4
@@ -34,15 +36,38 @@ def fil_actualite(request):
         )
     )
 
+    # Barre de stories (CLI-STO-02) : celles des personnes suivies + les siennes, non expirées.
+    ids_suivis_pour_stories = Follow.objects.filter(follower=request.user).values_list("followed_id", flat=True)
+    stories_actives = (
+        Story.objects.filter(expires_at__gt=timezone.now())
+        .filter(models.Q(author_id__in=ids_suivis_pour_stories) | models.Q(author=request.user))
+        .select_related("author", "author__profil")
+        .order_by("author_id", "-created_at")
+    )
+    # Une bulle par auteur (la plus récente), avec indicateur « déjà vue ».
+    bulles_stories = {}
+    ids_vues = set(StoryView.objects.filter(viewer=request.user).values_list("story_id", flat=True))
+    for story in stories_actives:
+        bulle = bulles_stories.setdefault(
+            story.author_id, {"auteur": story.author, "stories": [], "toutes_vues": True}
+        )
+        bulle["stories"].append(story)
+        if story.pk not in ids_vues:
+            bulle["toutes_vues"] = False
+
     return render(
         request,
         "social/fil_actualite.html",
-        {"page": page, "onglet": onglet, "ids_aimes": ids_aimes},
+        {
+            "page": page, "onglet": onglet, "ids_aimes": ids_aimes,
+            "bulles_stories": list(bulles_stories.values()),
+        },
     )
 
 
 @login_required
 @require_http_methods(["GET", "POST"])
+@limiter_debit(cle="publication", max_requetes=20, fenetre_secondes=600)
 def creer_publication(request):
     erreurs = []
     texte = ""
@@ -128,6 +153,7 @@ def supprimer_publication(request, post_id):
 
 @login_required
 @require_POST
+@limiter_debit(cle="like", max_requetes=60, fenetre_secondes=60)
 def basculer_like(request, post_id):
     post = get_object_or_404(Post, pk=post_id, is_deleted=False)
     like, cree = Like.objects.get_or_create(user=request.user, post=post)
@@ -145,6 +171,7 @@ def basculer_like(request, post_id):
 
 @login_required
 @require_POST
+@limiter_debit(cle="commentaire", max_requetes=30, fenetre_secondes=60)
 def ajouter_commentaire(request, post_id):
     post = get_object_or_404(Post, pk=post_id, is_deleted=False)
     texte = request.POST.get("text", "")
@@ -179,6 +206,15 @@ def ajouter_commentaire(request, post_id):
             "date": commentaire.created_at.strftime("%d/%m/%Y %H:%M"),
         }
     )
+
+
+@login_required
+def telecharger_image(request, image_id):
+    """SEC-14 : le serveur, pas seulement l'interface, refuse le téléchargement non autorisé."""
+    image = get_object_or_404(PostImage, pk=image_id, post__is_deleted=False)
+    if not image.post.allow_download:
+        return HttpResponseForbidden("Le publieur n'autorise pas le téléchargement de cette image.")
+    return FileResponse(image.path.open("rb"), as_attachment=True, filename=image.path.name.rsplit("/", 1)[-1])
 
 
 @login_required
@@ -232,6 +268,39 @@ def basculer_abonnement(request, username):
         )
     nb_abonnes = Follow.objects.filter(followed=cible).count()
     return JsonResponse({"abonne": abonne, "nb_abonnes": nb_abonnes})
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+@limiter_debit(cle="story", max_requetes=20, fenetre_secondes=600)
+def creer_story(request):
+    """CLI-STO-01 : version L3 simplifiée (grille sur le profil, expiration 24h)."""
+    erreurs = []
+    if request.method == "POST":
+        image = request.FILES.get("image_path")
+        legende = request.POST.get("caption", "")
+
+        erreurs += validation.valider_texte(legende, champ="La légende", max_longueur=200, obligatoire=False)
+        if image is None:
+            erreurs.append("Une image est obligatoire pour publier une story.")
+        else:
+            from django.conf import settings as dj_settings
+            erreurs += validation.valider_image_televersee(image, max_octets=dj_settings.MAX_IMAGE_SIZE_BYTES)
+
+        if not erreurs:
+            Story.objects.create(author=request.user, image_path=image, caption=legende.strip())
+            return redirect("social:fil_actualite")
+
+    return render(request, "social/creer_story.html", {"erreurs": erreurs})
+
+
+@login_required
+@require_POST
+def marquer_story_vue(request, story_id):
+    story = get_object_or_404(Story, pk=story_id)
+    if story.author_id != request.user.pk:
+        StoryView.objects.get_or_create(story=story, viewer=request.user)
+    return JsonResponse({"ok": True})
 
 
 @login_required

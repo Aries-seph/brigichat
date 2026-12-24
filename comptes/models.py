@@ -3,6 +3,8 @@ from django.contrib.auth.models import PermissionsMixin
 from django.db import models
 from django.utils import timezone
 
+from noyau.stockage import chemin_aleatoire
+
 
 class UtilisateurManager(BaseUserManager):
     """Gestionnaire maison : pas de superuser Django classique, un seul rôle "administrateur"."""
@@ -88,8 +90,8 @@ class Profile(models.Model):
     job = models.CharField("profession", max_length=200, blank=True)
     interests = models.CharField("centres d'intérêt", max_length=200, blank=True)
     external_link = models.URLField("lien externe", max_length=200, blank=True)
-    avatar_path = models.ImageField("photo de profil", upload_to="avatars/%Y/%m/", blank=True, null=True)
-    cover_path = models.ImageField("photo de couverture", upload_to="covers/%Y/%m/", blank=True, null=True)
+    avatar_path = models.ImageField("photo de profil", upload_to=chemin_aleatoire("avatars"), blank=True, null=True)
+    cover_path = models.ImageField("photo de couverture", upload_to=chemin_aleatoire("covers"), blank=True, null=True)
 
     class Meta:
         verbose_name = "profil"

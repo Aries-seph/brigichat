@@ -6,6 +6,7 @@ from django.views.decorators.http import require_POST
 
 from comptes.models import Utilisateur
 from noyau import validation
+from noyau.throttle import limiter_debit
 
 from .models import Conversation, Message
 
@@ -52,6 +53,7 @@ def conversation_detail(request, conversation_id):
 
 @login_required
 @require_POST
+@limiter_debit(cle="message", max_requetes=60, fenetre_secondes=60)
 def envoyer_message(request, conversation_id):
     conversation = get_object_or_404(Conversation, pk=conversation_id)
     if request.user.pk not in (conversation.user1_id, conversation.user2_id):

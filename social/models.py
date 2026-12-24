@@ -2,9 +2,7 @@ from django.conf import settings
 from django.db import models
 from django.utils import timezone
 
-
-def chemin_image_post(instance, filename):
-    return f"posts/{instance.post.author_id}/{filename}"
+from noyau.stockage import chemin_aleatoire
 
 
 class Post(models.Model):
@@ -47,7 +45,7 @@ class Post(models.Model):
 
 class PostImage(models.Model):
     post = models.ForeignKey(Post, on_delete=models.CASCADE, related_name="images")
-    path = models.ImageField("image", upload_to=chemin_image_post)
+    path = models.ImageField("image", upload_to=chemin_aleatoire("posts"))
     order = models.PositiveSmallIntegerField("ordre", default=0)
 
     class Meta:
@@ -121,7 +119,7 @@ class Repost(models.Model):
 
 class Story(models.Model):
     author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="stories")
-    image_path = models.ImageField("image", upload_to="stories/%Y/%m/")
+    image_path = models.ImageField("image", upload_to=chemin_aleatoire("stories"))
     caption = models.CharField("légende", max_length=200, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     expires_at = models.DateTimeField("expire le")

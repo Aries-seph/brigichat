@@ -5,6 +5,23 @@
 <div class="conteneur">
   <div class="colonne-centrale">
 
+    <div class="barre-stories">
+      <a href="{% url 'social:creer_story' %}" class="story-bulle">
+        <div class="story-bulle__anneau story-bulle__anneau--vue" style="display:flex; align-items:center; justify-content:center; background:var(--fond-survol);">
+          <span style="font-size:22px; color:var(--texte-faible);">+</span>
+        </div>
+        <span>Votre story</span>
+      </a>
+      {% for bulle in bulles_stories %}
+        <a href="{% url 'comptes:profil' bulle.auteur.username %}?onglet=stories" class="story-bulle">
+          <div class="story-bulle__anneau{% if bulle.toutes_vues %} story-bulle__anneau--vue{% endif %}">
+            <img src="{% if bulle.auteur.profil.avatar_path %}{{ bulle.auteur.profil.avatar_path.url }}{% else %}{% static 'img/avatar-defaut.svg' %}{% endif %}" alt="">
+          </div>
+          <span>{{ bulle.auteur.username }}</span>
+        </a>
+      {% endfor %}
+    </div>
+
     <div class="carte" style="padding:16px; margin-bottom:16px;">
       <a href="{% url 'social:creer_publication' %}" class="flex gap-8" style="color:var(--texte-faible);">
         <img class="avatar" src="{% if user.profil.avatar_path %}{{ user.profil.avatar_path.url }}{% else %}{% static 'img/avatar-defaut.svg' %}{% endif %}" alt="">

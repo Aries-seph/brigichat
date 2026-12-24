@@ -7,7 +7,8 @@ from django.utils import timezone
 from django.views.decorators.http import require_http_methods
 
 from noyau import validation
-from social.models import Follow, Post, Story
+from noyau.throttle import limiter_debit
+from social.models import Follow, Post, PostImage, Story
 
 from .models import Profile, Utilisateur
 from .securite import enregistrer_tentative, est_bloque
@@ -20,6 +21,7 @@ def accueil(request):
 
 
 @require_http_methods(["GET", "POST"])
+@limiter_debit(cle="inscription", max_requetes=10, fenetre_secondes=600)
 def inscription(request):
     if request.user.is_authenticated:
         return redirect("social:fil_actualite")
@@ -61,6 +63,7 @@ def inscription(request):
 
 
 @require_http_methods(["GET", "POST"])
+@limiter_debit(cle="connexion", max_requetes=20, fenetre_secondes=600)
 def connexion(request):
     if request.user.is_authenticated:
         return redirect("social:fil_actualite")
@@ -114,6 +117,10 @@ def profil(request, username):
         Story.objects.filter(author=utilisateur, expires_at__gt=timezone.now())
         if onglet == "stories" else None
     )
+    photos = (
+        PostImage.objects.filter(post__author=utilisateur, post__is_deleted=False).select_related("post")
+        if onglet == "photos" else None
+    )
 
     contexte = {
         "profil_utilisateur": utilisateur,
@@ -124,6 +131,7 @@ def profil(request, username):
         "nb_publications": Post.objects.filter(author=utilisateur, is_deleted=False).count(),
         "publications": publications,
         "stories": stories,
+        "photos": photos,
         "est_mon_profil": utilisateur == request.user,
     }
     return render(request, "comptes/profil.html", contexte)

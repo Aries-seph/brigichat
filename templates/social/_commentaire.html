@@ -16,6 +16,8 @@
         <form method="post" action="{% url 'social:supprimer_commentaire' commentaire.pk %}" style="display:inline;" onsubmit="return confirm('Supprimer ce commentaire ?');">
           {% csrf_token %}<button type="submit">Supprimer</button>
         </form>
+      {% elif not commentaire.is_deleted %}
+        <a href="{% url 'social:signaler' 'comment' commentaire.pk %}">Signaler</a>
       {% endif %}
     </div>
     <ul class="reponses-conteneur" style="display:none"></ul>

@@ -39,6 +39,7 @@
 
     <div class="onglets" style="margin:20px 20px 0;">
       <a href="?onglet=publications" class="onglet {% if onglet == 'publications' %}actif{% endif %}">Publications</a>
+      <a href="?onglet=photos" class="onglet {% if onglet == 'photos' %}actif{% endif %}">Photos</a>
       <a href="?onglet=stories" class="onglet {% if onglet == 'stories' %}actif{% endif %}">Stories</a>
     </div>
 
@@ -49,10 +50,23 @@
         {% empty %}
           <div class="vide-etat"><p>Aucune publication pour le moment.</p></div>
         {% endfor %}
+      {% elif onglet == 'photos' %}
+        <div style="display:grid; grid-template-columns:repeat(auto-fill,minmax(110px,1fr)); gap:4px;">
+          {% for img in photos %}
+            <a href="{% url 'social:detail_publication' img.post_id %}">
+              <img src="{{ img.path.url }}" style="width:100%; aspect-ratio:1/1; object-fit:cover; border-radius:var(--rayon-s);" alt="">
+            </a>
+          {% empty %}
+            <p class="texte-faible">Aucune photo pour le moment.</p>
+          {% endfor %}
+        </div>
       {% elif onglet == 'stories' %}
         <div style="display:grid; grid-template-columns:repeat(auto-fill,minmax(110px,1fr)); gap:10px;">
           {% for story in stories %}
-            <img src="{{ story.image_path.url }}" style="width:100%; aspect-ratio:9/16; object-fit:cover; border-radius:var(--rayon-s);" alt="">
+            <div>
+              <img src="{{ story.image_path.url }}" style="width:100%; aspect-ratio:9/16; object-fit:cover; border-radius:var(--rayon-s);" alt="">
+              {% if story.caption %}<p style="font-size:11px; margin-top:4px;">{{ story.caption }}</p>{% endif %}
+            </div>
           {% empty %}
             <p class="texte-faible">Aucune story active.</p>
           {% endfor %}

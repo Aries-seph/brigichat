@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block titre %}Nouvelle story — Brigi+{% endblock %}
+{% block contenu %}
+<div class="conteneur">
+  <div class="colonne-centrale">
+    <div class="carte" style="padding:20px; max-width:420px; margin:0 auto;">
+      <h2>Nouvelle story</h2>
+      <p class="texte-faible" style="font-size:13px; margin-top:-8px;">Visible 24 heures par vos abonnés.</p>
+      {% if erreurs %}<ul class="liste-erreurs">{% for e in erreurs %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="champ">
+          <label for="image_path">Image (JPG ou PNG, 2 Mo max)</label>
+          <input type="file" id="image_path" name="image_path" accept="image/png, image/jpeg" required>
+        </div>
+        <div class="champ">
+          <label for="caption">Légende (facultatif)</label>
+          <input type="text" id="caption" name="caption" maxlength="200">
+        </div>
+        <div class="flex gap-8">
+          <button type="submit" class="btn btn--primaire">Publier la story</button>
+          <a href="{% url 'social:fil_actualite' %}" class="btn btn--fantome">Annuler</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

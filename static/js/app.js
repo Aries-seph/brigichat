@@ -176,6 +176,27 @@ async function rafraichirCompteurNotifications() {
 }
 setInterval(rafraichirCompteurNotifications, 30000);
 
+/* ---------- Agrandissement des images au clic (CLI-IMG-01) ---------- */
+(function () {
+  const superposition = document.createElement("div");
+  superposition.id = "lightbox-image";
+  superposition.style.cssText =
+    "display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:1000;" +
+    "align-items:center;justify-content:center;cursor:zoom-out;padding:20px;";
+  superposition.innerHTML = '<img style="max-width:94vw;max-height:94vh;border-radius:8px;object-fit:contain;">';
+  document.body.appendChild(superposition);
+
+  document.addEventListener("click", (e) => {
+    const img = e.target.closest(".publication__images img");
+    if (img) {
+      superposition.querySelector("img").src = img.src;
+      superposition.style.display = "flex";
+      return;
+    }
+    if (e.target === superposition) superposition.style.display = "none";
+  });
+})();
+
 /* ---------- Aperçu images avant publication ---------- */
 document.addEventListener("change", (e) => {
   if (e.target.id !== "champ-images") return;
