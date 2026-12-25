@@ -1,0 +1,34 @@
+# Blueprint Render : crée automatiquement le service web + la base PostgreSQL,
+# et relie DATABASE_URL tout seul. Sur render.com : New > Blueprint > pointer sur ce dépôt.
+# Les variables marquées "sync: false" sont à remplir une fois à la main dans le tableau de bord.
+
+databases:
+  - name: brigiplus-db
+    plan: free
+    databaseName: brigiplus
+    user: brigiplus
+
+services:
+  - type: web
+    name: brigiplus
+    runtime: python
+    plan: free
+    buildCommand: "./build.sh"
+    startCommand: "gunicorn config.wsgi:application"
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: brigiplus-db
+          property: connectionString
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: "False"
+      - key: ALLOWED_HOSTS
+        value: ".onrender.com"
+      - key: CSRF_TRUSTED_ORIGINS
+        sync: false
+      - key: ADMIN_URL_PREFIX
+        sync: false
+      - key: SECURE_SSL_REDIRECT
+        value: "True"

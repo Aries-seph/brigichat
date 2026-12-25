@@ -148,3 +148,10 @@ python manage.py check --deploy     # vérification avant mise en production (SE
 python manage.py test               # lancer les tests
 python manage.py createsuperuser    # à éviter : préférer create_superuser via le shell (voir §2)
 ```
+
+## 9. Déploiement en production
+
+Voir [`DEPLOIEMENT.md`](./DEPLOIEMENT.md) : guide pas à pas pour héberger Brigi+ sur Render
+avec une base PostgreSQL managée (gratuit pour démarrer). Le projet contient déjà tout le
+nécessaire (`render.yaml`, `build.sh`, `whitenoise`, `gunicorn`, `psycopg`) ; ce fichier
+explique comment les relier.

@@ -66,6 +66,9 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    # Sert les fichiers statiques directement par l'appli en production (pas de Nginx séparé
+    # nécessaire sur des hébergeurs type Render/Railway) — sans dépendance système ajoutée.
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -100,8 +103,30 @@ WSGI_APPLICATION = "config.wsgi.application"
 
 # --- Base de données ------------------------------------------------------
 # SQLite en développement, PostgreSQL en production (section 3.1).
+#
+# DATABASE_URL (format postgres://user:password@host:port/nom) est reconnue en priorité :
+# c'est la variable que des hébergeurs comme Render fournissent automatiquement quand on relie
+# une base PostgreSQL managée à un service web, sans rien à recopier à la main.
 
-if env_bool("USE_POSTGRES", False):
+_database_url = os.environ.get("DATABASE_URL", "")
+
+if _database_url:
+    from urllib.parse import urlsplit
+
+    _parsed = urlsplit(_database_url)
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.postgresql",
+            "NAME": _parsed.path.lstrip("/"),
+            "USER": _parsed.username or "",
+            "PASSWORD": _parsed.password or "",
+            "HOST": _parsed.hostname or "",
+            "PORT": str(_parsed.port or "5432"),
+            "CONN_MAX_AGE": 60,
+            "OPTIONS": {"sslmode": os.environ.get("DB_SSLMODE", "require")},
+        }
+    }
+elif env_bool("USE_POSTGRES", False):
     DATABASES = {
         "default": {
             "ENGINE": "django.db.backends.postgresql",
@@ -157,6 +182,19 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 MEDIA_URL = "media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    # Fichiers statiques compressés + hachés dans leur nom (cache long terme sûr) en prod ;
+    # en DEBUG, WhiteNoise sert les fichiers tels quels (pas besoin de collectstatic).
+    "staticfiles": {
+        "BACKEND": (
+            "whitenoise.storage.CompressedManifestStaticFilesStorage"
+            if not DEBUG
+            else "django.contrib.staticfiles.storage.StaticFilesStorage"
+        ),
+    },
+}
+
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 
@@ -178,6 +216,10 @@ SESSION_EXPIRE_AT_BROWSER_CLOSE = False
 CSRF_COOKIE_SECURE = not DEBUG
 CSRF_COOKIE_SAMESITE = "Lax"
 CSRF_COOKIE_HTTPONLY = False  # le JS maison doit lire le jeton pour les requêtes AJAX (SEC-08)
+
+# Domaines autorisés à soumettre des formulaires (ex. https://brigiplus.onrender.com).
+# Rempli via .env en production ; vide en développement (http://127.0.0.1 n'en a pas besoin).
+CSRF_TRUSTED_ORIGINS = env_list("CSRF_TRUSTED_ORIGINS", "")
 
 # Session admin : expiration à 30 min d'inactivité (SEC-06 / ADM-ACC-04), gérée par
 # DernierActiviteMiddleware + vérification dans administration/decorators.py.
