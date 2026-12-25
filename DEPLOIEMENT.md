@@ -31,12 +31,18 @@ service web** + **une base PostgreSQL gratuite**, et les relier automatiquement.
 3. Choisis ton dépôt `brigiplus`. Render détecte le `render.yaml` et te propose de créer :
    - `brigiplus-db` (PostgreSQL)
    - `brigiplus` (service web)
-4. Il va te demander de remplir deux variables manuellement (marquées `sync: false` dans le
-   fichier) :
+4. Il va te demander de remplir plusieurs variables manuellement (marquées `sync: false` dans
+   le fichier) :
    - `ADMIN_URL_PREFIX` : choisis un préfixe secret à toi (pas `admin`, pas facile à deviner —
      ex. `backoffice-x7k2`). Ne le partage qu'avec les personnes qui doivent administrer.
-   - `CSRF_TRUSTED_ORIGINS` : laisse vide pour l'instant, tu la rempliras à l'étape 4 une fois
+   - `CSRF_TRUSTED_ORIGINS` : laisse vide pour l'instant, tu la rempliras à l'étape 3 une fois
      l'URL connue.
+   - `ADMIN_USERNAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` : les identifiants de ton tout premier
+     compte administrateur (mot de passe d'au moins 12 caractères). **Le plan gratuit de
+     Render n'offre pas d'accès Shell**, donc ce compte est créé automatiquement au moment du
+     build à partir de ces trois variables (voir `build.sh` /
+     `comptes/management/commands/creer_admin_initial.py`) — rejouer un build ne recrée pas le
+     compte s'il existe déjà, c'est sans risque.
 5. Clique sur **Apply**. Render construit l'image (`build.sh` : installe les dépendances,
    collecte les fichiers statiques, applique les migrations) et démarre le service.
 
@@ -64,15 +70,21 @@ Sauvegarde : Render redéploie automatiquement.
 
 ## 4. Créer le premier compte administrateur
 
-Render donne accès à un terminal (`Shell`, dans l'onglet du service). Ouvre-le et lance :
-
+Si `ADMIN_USERNAME` / `ADMIN_EMAIL` / `ADMIN_PASSWORD` ont été remplies à l'étape 2, le compte
+a déjà été créé automatiquement pendant le build — regarde les logs de build, tu dois voir :
 ```
-python manage.py createsuperuser
+creer_admin_initial : compte administrateur '...' créé.
 ```
+Connecte-toi directement sur `https://brigiplus-xxxx.onrender.com/<ton-prefixe-admin>/`.
 
-Réponds aux questions (nom d'utilisateur, email, mot de passe — 12 caractères minimum pour un
-compte admin, conformément au CDC). Connecte-toi ensuite sur
-`https://brigiplus-xxxx.onrender.com/<ton-prefixe-admin>/`.
+Si tu ne les avais pas encore remplies : va dans **Environment**, ajoute les trois variables,
+sauvegarde (Render redéploie automatiquement, ce qui relance `build.sh` et donc la création du
+compte). Une fois connecté, tu peux retirer `ADMIN_PASSWORD` des variables d'environnement si
+tu préfères ne pas la laisser stockée en clair sur le long terme — la commande ne la redemandera
+pas tant que le compte existe déjà.
+
+*(Si un jour tu passes sur un plan payant avec Shell, `python manage.py createsuperuser` reste
+disponible en complément.)*
 
 ## 5. Vérifications après mise en ligne
 
